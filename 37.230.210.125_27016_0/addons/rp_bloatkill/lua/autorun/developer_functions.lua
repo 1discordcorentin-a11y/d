@@ -1,0 +1,3 @@
+-- oink.industries
+-- lua source: addons/rp_bloatkill/lua/autorun/developer_functions.lua
+-- nope
