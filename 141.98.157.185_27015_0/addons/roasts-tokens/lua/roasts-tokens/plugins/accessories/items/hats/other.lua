@@ -1,0 +1,551 @@
+-- oink.industries
+-- lua source: addons/roasts-tokens/lua/roasts-tokens/plugins/accessories/items/hats/other.lua
+local other = {
+    ["metal_cap"] = {
+		name = "Metal Cap",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/64capmetal.mdl",
+		price = 90,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["clown_cap"] = {
+		name = "Clown Hair and Cap",
+        scale = 0.8,
+        offpos = Vector(0, 0, 4),
+        offang = Angle(0, 0, 0),
+		model = "models/sinful/smo/clownhairandcap.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["nightmare_hat"] = {
+		name = "Nightmare Hat",
+        scale = 0.94,
+        offpos = Vector(0, 0, 3.5),
+        offang = Angle(0, 12.6, 0),
+		model = "models/gmod_tower/halloween_nightmarehat.mdl",
+		price = 80,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["turkey_hat"] = {
+		name = "Turkey",
+        scale = 1,
+        offpos = Vector(0, 0, 5.69),
+        offang = Angle(0, 0, 0),
+		model = "models/gmod_tower/turkey.mdl",
+		price = 40,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["glasses_3d"] = {
+		name = "3D Glasses",
+        scale = 1,
+        offpos = Vector(3.06, 0, 2.63),
+        offang = Angle(3.15, 3.15, -1.58),
+		model = "models/gmod_tower/3dglasses.mdl",
+		price = 50,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["turtle_hat"] = {
+		name = "Turtle",
+        scale = 1,
+        offpos = Vector(0, 0, 4),
+        offang = Angle(260, 0, 0),
+		model = "models/props/de_tides/vending_turtle.mdl",
+		price = 35,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["qa_hat"] = {
+		name = "QA Hat",
+        scale = 0.85,
+        offpos = Vector(0, -1, 4),
+        offang = Angle(280, 0, 0),
+		model = "models/props/de_tides/vending_hat.mdl",
+		price = 35,
+		category = "Hats",
+		hidden = true,
+		save = true,
+		slot = "hat"
+    },
+    ["sa_hat"] = {
+		name = "SA Hat",
+        scale = 0.85,
+        offpos = Vector(0, -2, 5),
+        offang = Angle(280, 0, 0),
+		model = "models/props/cs_office/snowman_hat.mdl",
+		price = 35,
+		category = "Hats",
+		hidden = true,
+		save = true,
+		slot = "hat"
+    },
+    ["pan_hat"] = {
+		name = "Pan",
+        scale = 0.8,
+        offpos = Vector(-4, 0, -7),
+        offang = Angle(260, 180, 0),
+		model = "models/props_c17/metalPot002a.mdl",
+		price = 25,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["crab_hat"] = {
+		name = "Headcrab",
+        scale = 0.5,
+        offpos = Vector(3, 0, 5),
+        offang = Angle(0, 0, 0),
+		model = "models/headcrabclassic.mdl",
+		price = 30,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["poo"] = {
+		name = "Feds Sturdy Turd",
+		scale = 1.7,
+        //offpos = Vector(8, 0, -2),
+        //offang = Angle(90, 90, 0),
+        offpos = Vector(0, 0, 14),
+        offang = Angle(0, 0, 0),
+		model = "models/Gibs/HGIBS_spine.mdl",
+		material = "models/props_pipes/pipeset_metal",
+		color = Color(102,51,0),
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["party_hat"] = {
+		name = "Party Hat",
+        scale = 1,
+        offpos = Vector(0, 0, 8),
+        offang = Angle(0, 0, 0),
+		model = "models/partyhat2/partyhat2.mdl",
+		price = 40,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["high_hat"] = {
+		name = "High Hat",
+        scale = 1.1,
+        offpos = Vector(1, 0, 6),
+        offang = Angle(0, 0, 0),
+		model = "models/highhat/highhat.mdl",
+		price = 70,
+		category = "Hats",
+		save = true,
+		slot = "hat",
+		model_adjustments = {
+			['models/player/combine_super_soldier.mdl'] = {
+				offpos=Vector(0,0,7.19),
+				offang=Angle(0,20.72,0),
+				scale=1
+			},
+			['models/player/skeleton.mdl'] = {
+offpos=Vector(0.61,0,5.5),
+offang=Angle(0,6.61,0),
+scale=0.92},
+		}
+    },
+    ["beer_hat"] = {
+		name = "Beer Holder",
+        scale = 1.2,
+        offpos = Vector(0, 0, 7),
+        offang = Angle(0, 0, 0),
+		model = "models/beerhat/beerhat.mdl",
+		price = 60,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["sun_hat"] = {
+		name = "Sun Hat",
+        scale = 0.8,
+        offpos = Vector(-2, 0, 5),
+        offang = Angle(0, 0, 0),
+		model = "models/captainbigbutt/skeyler/hats/sunhat.mdl",
+		price = 50,
+		category = "Hats",
+		save = true,
+		slot = "hat",
+		model_adjustments = {
+			['models/player/alyx.mdl'] = {
+			offpos=Vector(-2.88,0,4.32),
+			offang=Angle(0,0,0),
+			scale=1}, 
+		}
+    },
+    ["cowboy_hat"] = {
+		name = "Cowboy",
+        scale = 0.7,
+        offpos = Vector(0, 0, 8),
+        offang = Angle(0, 0, 0),
+		model = "models/captainbigbutt/skeyler/hats/cowboyhat.mdl",
+		price = 60,
+		category = "Hats",
+		save = true,
+		slot = "hat",
+		model_adjustments = {
+			['models/player/skeleton.mdl'] = {
+offpos=Vector(-3.06,0,6.73),
+offang=Angle(6.61,41.83,180.55),
+scale=0.66},
+		}
+    },
+    ["santa_hat"] = {
+		name = "Santa",
+        scale = 0.8,
+        offpos = Vector(0, 0, 5),
+        offang = Angle(0, 0, 0),
+		model = "models/captainbigbutt/skeyler/hats/santa.mdl",
+		price = 70,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["chef_hat"] = {
+		name = "Chef",
+        scale = 1,
+        offpos = Vector(0, 0, 7),
+        offang = Angle(0, 0, 0),
+		model = "models/sal/acc/fix/cheafhat.mdl",
+		price = 40,
+		category = "Hats",
+		save = true,
+		slot = "hat",
+		model_adjustments = {
+			['models/player/darky_m/rust/arctic_hazmat.mdl'] = {
+offpos=Vector(0,0,8.56),
+offang=Angle(0,11.01,0),
+scale=0.9},
+		}
+    },
+    ["flat_cap"] = {
+		name = "Peaky Blinder",
+        scale = 1.1,
+        offpos = Vector(0, 0, 5),
+        offang = Angle(0, 0, 0),
+		model = "models/modified/hat06.mdl",
+		price = 70,
+		category = "Hats",
+		save = true,
+		slot = "hat",
+		model_adjustments = {
+			['models/player/suits/male_04_shirt_tie.mdl'] = {
+offpos=Vector(0,0,5.7),
+offang=Angle(0,0,0),
+scale=1},
+['models/player/suits/robber_tuckedtie.mdl'] = {
+offpos=Vector(0,0,5),
+offang=Angle(0,-2.2,0),
+scale=1},
+		}
+    },
+    ["pimp5000"] = {
+		name = "Pimp Hat Red/Pink",
+        scale = 1,
+        offpos = Vector(0.5, 0, 0),
+        offang = Angle(10, 15, 0),
+		model = "models/player/items/demo/pimp5000.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["pimp5000_2"] = {
+		name = "Pimp Hat Blue/Purple",
+        scale = 1,
+        offpos = Vector(0.5, 0, 0),
+        offang = Angle(10, 15, 0),
+		model = "models/player/items/demo/pimp5000.mdl",
+		price = 100,
+		category = "Hats",
+		skin = 1,
+		save = true,
+		slot = "hat"
+    },
+    ["waluigicap"] = {
+		name = "Waluigi",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/waluigicap.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["luigicap"] = {
+		name = "Luigi",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/luigicap.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["mario_hat"] = {
+		name = "Mario Cap",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/classiccap.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["mario_64"] = {
+		name = "Mario 64",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/64cap.mdl",
+		price = 115,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["peachcap"] = {
+		name = "Princess Peach",
+        scale = 0.7,
+        offpos = Vector(0, 0, 5),
+        offang = Angle(0, -5, 0),
+		model = "models/sinful/smo/peachcap.mdl",
+		price = 125,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["kingcap"] = {
+		name = "King",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/kingcap.mdl",
+		price = 125,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["wariocap"] = {
+		name = "Wario",
+        scale = 0.65,
+        offpos = Vector(2, 0, 3),
+        offang = Angle(0, 15, 0),
+		model = "models/sinful/smo/wariocap.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["nintendocap"] = {
+		name = "Nintendo",
+        scale = 0.46,
+        offpos = Vector(2.3, 0, 3.2),
+        offang = Angle(0, 23, 0),
+		model = "models/sinful/smo/diddycap.mdl",
+		price = 70,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["pirate"] = {
+		name = "Pirate",
+        scale = 1,
+        offpos = Vector(-2, 0, 4),
+        offang = Angle(180, -20, 0),
+		model = "models/piratehat/piratehat.mdl",
+		price = 90,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["hokage"] = {
+		name = "Hokage",
+        scale = 0.95,
+        offpos = Vector(0, 0, -62),
+        offang = Angle(0, 0, 0),
+		model = "models/hats/hokage.mdl",
+		price = 80,
+		category = "Hats",
+		save = true,
+		hidden = false,
+		slot = "hat"
+    },
+    ["kazekage"] = {
+		name = "Kazekage",
+        scale = 1,
+        offpos = Vector(0, 0, -65),
+        offang = Angle(0, 0, 0),
+		model = "models/hats/kazekage.mdl",
+		price = 80,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["mizukage"] = {
+		name = "Mizukage",
+        scale = 1,
+        offpos = Vector(0, 0, -65),
+        offang = Angle(0, 0, 0),
+		model = "models/hats/mizukage.mdl",
+		price = 80,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["raikage"] = {
+		name = "Raikage",
+        scale = 1,
+        offpos = Vector(0, 0, -66),
+        offang = Angle(0, 0, 0),
+		model = "models/hats/raikage.mdl",
+		price = 80,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["tsuchikage"] = {
+		name = "Tsuchikage",
+        scale = 1,
+        offpos = Vector(0, 0, -65),
+        offang = Angle(0, 0, 0),
+		model = "models/hats/tsuchikage.mdl",
+		price = 80,
+		category = "Hats",
+		save = true,
+		slot = "hat"
+    },
+    ["candy"] = {
+		name = "Candy",
+        scale = 0.5,
+        offpos = Vector(0, 0, 8),
+        offang = Angle(0, 0, 0),
+		model = "models/zerochain/props_halloween/bonbon01.mdl",
+		price = 90,
+		category = "Hats",
+		save = true,
+		hidden = false,
+		canSell = true,
+		slot = "hat"
+    },
+    ["present_hat"] = {
+		name = "Present Hat",
+        scale = 0.6,
+        offpos = Vector(0, 0, 5),
+        offang = Angle(0, 0, 0),
+		model = "models/items/cs_gift.mdl",
+		price = 60,
+		category = "Christmas",
+		save = true,
+		hidden = true,
+		canSell = true,
+		slot = "hat"
+    },
+	["mario_skull"] = {
+		name = "Mario Skull",
+        scale = 0.6,
+        offpos = Vector(0, 0, 5),
+        offang = Angle(0, 6, 5),
+		model = "models/sinful/smo/primitivemancap.mdl",
+		price = 100,
+		category = "Halloween",
+		save = true,
+		hidden = true,
+		canSell = true,
+		slot = "hat"
+	},
+	["maxwell"] = {
+		name = "Maxwell",
+        scale = 0.4,
+        offpos = Vector(0, -2, 7),
+        offang = Angle(0, 2, 270),
+		model = "models/dingus/dingus.mdl",
+		price = 100,
+		category = "Hats",
+		save = true,
+		canSell = true,
+		slot = "hat"
+	},
+	["satoru"] = {
+		name = "Satoru",
+        scale = 1.05,
+        offpos = Vector(0, -.35, 5),
+        offang = Angle(0, 5, 90),
+		model = "models/custom_prop/cloudgaming/satoru/satoru.mdl",
+		price = 120,
+		category = "Hats",
+		save = true,
+		canSell = true,
+		model_adjustments = {
+			['models/player/mossman.mdl'] = {
+				offpos=Vector(0,0.5,2.88),
+				offang=Angle(0,0,90),
+				scale=0.83
+			},
+			['models/player/group02/male_02.mdl'] = {
+offpos=Vector(0,0,4.28),
+offang=Angle(0,-2.2,95),
+scale=1},
+		},
+		slot = "hat"
+	},
+	["hskull"] = {
+		name = "Halloween [2022]",
+		scale = 1.1,
+		offpos = Vector(0, 0, 8),
+		offang = Angle(0, 0, 0),
+		model = "models/Gibs/HGIBS.mdl",
+		price = 125,
+		category = "Halloween",
+		save = true,
+		hidden = true,
+		canSell = true,
+		slot = "hat"
+	},
+	["headcrab_black"] = {
+		name = "Halloween [2023]",
+		scale = .7,
+		offpos = Vector(0, 0, 5),
+		offang = Angle(0, 0, 0),
+		model = "models/headcrabblack.mdl",
+		price = 100,
+		category = "Halloween",
+		save = true,
+		hidden = true,
+		canSell = true,
+		slot = "hat"
+	},
+	["spider_2026"] = {
+		name = "Spider [2026]",
+		offpos=Vector(0,0,7.44),
+		offang=Angle(0,0,0),
+		scale=0.5,
+		model = "models/props_halloween/smlprop_spider.mdl",
+		price = 0,
+		category = "Halloween",
+		save = true,
+		hidden = true,
+		noSale = true,
+		canSell = false,
+		slot = "hat"
+	}
+}
+table.Merge(Tokens.Accessories.Hats, other)
