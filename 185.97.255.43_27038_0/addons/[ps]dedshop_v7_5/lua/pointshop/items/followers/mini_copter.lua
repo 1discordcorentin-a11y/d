@@ -1,0 +1,14 @@
+-- oink.industries
+-- lua source: addons/[ps]dedshop_v7_5/lua/pointshop/items/followers/mini_copter.lua
+ITEM.Name = 'Mini Copter'
+ITEM.Price = 1000
+ITEM.Model = 'models/Gibs/helicopter_brokenpiece_06_body.mdl'
+ITEM.Follower = 'small_copter'
+
+function ITEM:OnEquip(ply, modifications)
+	ply:Fo_CreateFollower( self.Follower )
+end
+
+function ITEM:OnHolster(ply)
+	ply:Fo_RemoveFollower( self.Follower )
+end

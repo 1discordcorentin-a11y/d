@@ -1,3 +1,0 @@
--- oink.industries
--- lua source: addons/rp_bloatkill/lua/autorun/properties.lua
--- nope

@@ -1,9 +1,0 @@
--- oink.industries
--- lua source: gamemodes/darkrp/entities/entities/ent_stdmeds/cl_init.lua
-include("shared.lua")
-
-function ENT:Draw()
-	if(EyePos():Distance(self:GetPos())<1500)then
-	self:DrawModel()
-end
-end

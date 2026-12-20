@@ -1,0 +1,5 @@
+-- oink.industries
+-- lua source: addons/wiremod+wireextras/lua/entities/ra_uplink_dish/shared.lua
+ENT.Type = "anim"
+ENT.Base = "base_wdr_entity"
+ENT.PrintName = "Satellite Uplink Dish"
