@@ -1,0 +1,795 @@
+-- oink.industries
+-- lua source: addons/pac3/lua/pac3/editor/client/panels/extra_properties.lua
+local function populate_part_menu(menu,part,func)
+if part:HasChildren()then
+ local menu,pnl=menu:AddSubMenu(pace.pac_show_uniqueid:GetBool()&&string.format("%s (%s)",part:GetName(),part:GetPrintUniqueID())||part:GetName(),function()
+func(part)
+end)
+
+pnl:SetImage(part.Icon)
+
+for key,part in ipairs(part:GetChildren())do
+ populate_part_menu(menu,part,func)
+end
+ else
+ menu:AddOption(pace.pac_show_uniqueid:GetBool()&&string.format("%s (%s)",part:GetName(),part:GetPrintUniqueID())||part:GetName(),function()
+func(part)
+end):SetImage(part.Icon)
+end
+end
+
+
+local function get_friendly_name(ent)
+if!IsValid(ent)then return "NULL"end
+ local name=ent.GetName&&ent:GetName()
+if!name||name==""then
+ name=ent:GetClass()
+end
+
+ if ent:EntIndex()==-1 then
+
+ if name=="10C_BaseFlex"then
+ return "csentity - ".. ent:GetModel()
+end
+
+ return name
+ end
+
+ if ent==pac.LocalPlayer then
+ return name
+ end
+
+ return ent:EntIndex().. " - ".. name
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_bone"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsLeftClick()
+if!pace.current_part:IsValid()||!pace.current_part:GetParentOwner():IsValid()then return end
+
+ pace.SelectBone(pace.current_part:GetParentOwner(),function(data)
+if!self:IsValid()then return end
+ self:SetValue(data.friendly)
+self.OnValueChanged(data.friendly)
+end,pace.current_part.ClassName=="bone"||pace.current_part.ClassName=="timeline_dummy_bone")
+end
+
+ function PANEL:MoreOptionsRightClick()
+local bones=pac.GetModelBones(pace.current_part:GetParentOwner())
+
+local menu=DermaMenu()
+
+menu:MakePopup()
+
+local list={}
+for k,v in pairs(bones)do
+ table.insert(list,v.friendly)
+end
+
+ pace.CreateSearchList(
+self,
+self.CurrentKey,
+"bones",
+function(list)
+list:AddColumn("name")
+end,
+function()
+return list
+ end,
+function()
+return pace.current_part:GetBone()
+end,
+function(list,key,val)
+return list:AddLine(val)
+end
+)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_part"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:EncodeEdit(uid)
+local part=pac.GetPartFromUniqueID(pac.Hash(pac.LocalPlayer),uid)
+
+if part:IsValid()then
+ return part:GetName()
+end
+
+ return ""
+end
+
+ function PANEL:DecodeEdit(name)
+
+if name:Trim()~=""then
+ local part=pac.FindPartByName(pac.Hash(pac.LocalPlayer),name,pace.current_part)
+if part:IsValid()then
+ return part:GetUniqueID()
+end
+ end
+
+ return ""
+end
+
+ function PANEL:OnValueSet(val)
+if!IsValid(self.part)then return end
+ local part=pac.GetPartFromUniqueID(pac.Hash(pac.LocalPlayer),val)
+
+if IsValid(self.Icon)then self.Icon:Remove()end
+
+
+ if!part:IsValid()then
+ if self.CurrentKey=="TargetEntityUID"then
+ local owner=pace.current_part:GetOwner()
+self:SetText(" ".. get_friendly_name(owner))
+local pnl=vgui.Create("DImage",self)
+pnl:SetImage(pace.GroupsIcons.entity)
+self.Icon=pnl
+ end
+ return
+ end
+
+ if self.CurrentKey=="TargetEntityUID"then
+ if part.Owner:IsValid()then
+ local owner=part:GetOwner()
+self:SetText(" ".. part:GetName())
+else
+ local owner=part:GetOwner()
+self:SetText(" ".. get_friendly_name(owner))
+end
+ local pnl=vgui.Create("DImage",self)
+pnl:SetImage(pace.GroupsIcons.entity)
+self.Icon=pnl
+ return
+ end
+
+ self:SetText(" "..(pace.pac_show_uniqueid:GetBool()&&string.format("%s (%s)",part:GetName(),part:GetPrintUniqueID())||part:GetName()))
+
+if
+ GetConVar("pac_editor_model_icons"):GetBool()&&
+part.is_model_part&&
+part.GetModel&&
+part:GetOwner():IsValid()&&
+part.ClassName~="entity2"&&
+part.ClassName~="weapon"
+then
+ local pnl=vgui.Create("SpawnIcon",self)
+pnl:SetModel(part:GetOwner():GetModel()||"")
+self.Icon=pnl
+ elseif isstring(part.Icon)then
+ local pnl=vgui.Create("DImage",self)
+pnl:SetImage(part.Icon)
+self.Icon=pnl
+ end
+ end
+
+ function PANEL:PerformLayout()
+if!IsValid(self.Icon)then return end
+ self:SetTextInset(11,0)
+self.Icon:SetPos(4,0)
+surface.SetFont(pace.CurrentFont)
+local w,h=surface.GetTextSize(".")
+h=h/ 1.5
+ self.Icon:SetSize(h,h)
+self.Icon:CenterVertical()
+end
+
+ function PANEL:MoreOptionsLeftClick()
+pace.SelectPart(pac.GetLocalParts(),function(part)
+if!self:IsValid()then return end
+ self:SetValue(part:GetUniqueID())
+self.OnValueChanged(part)
+end)
+end
+
+ function PANEL:MoreOptionsRightClick(key)
+local menu=DermaMenu()
+
+menu:MakePopup()
+
+for _,part in pairs(pac.GetLocalParts())do
+ if!part:HasParent()&&part:GetShowInEditor()then
+ populate_part_menu(menu,part,function(part)
+if!self:IsValid()then return end
+ self:SetValue(part:GetUniqueID())
+self.OnValueChanged(part)
+end)
+end
+ end
+
+ if key~="ParentUID"then
+ menu:AddOption("none",function()
+self:SetValue("")
+self.OnValueChanged("")
+end):SetImage(pace.MiscIcons.clear)
+end
+
+ pace.FixMenu(menu)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_custom_animation_frame"
+PANEL.Base="pace_properties_part"
+
+function PANEL:MoreOptionsLeftClick()
+pace.CreateSearchList(
+self,
+self.CurrentKey,
+"custom animations",
+
+function(list)
+list:AddColumn("name")
+list:AddColumn("id")
+end,
+
+function()
+local output={}
+local parts=pac.GetLocalParts()
+
+for i,part in pairs(parts)do
+
+ if part.ClassName=="custom_animation"then
+ local name=part.Name~=""&&part.Name||"no name"
+output[i]=name
+ end
+ end
+
+ return output
+ end,
+
+function()return pace.current_part:GetProperty("animation")end,
+
+function(list,key,val)
+return list:AddLine(val,key)
+end,
+
+function(key,val)return val end,
+
+function(key,val)return key end
+)
+end
+
+ function PANEL:MoreOptionsRightClick(key)
+local menu=DermaMenu()
+
+menu:MakePopup()
+
+for _,part in pairs(pac.GetLocalParts())do
+ if!part:HasParent()&&part:GetShowInEditor()then
+ populate_part_menu(menu,part,function(part)
+if!self:IsValid()then return end
+ if part.ClassName~="custom_animation"then return end
+ self:SetValue(part:GetUniqueID())
+self.OnValueChanged(part:GetUniqueID())
+end)
+end
+ end
+
+ pace.FixMenu(menu)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_ownername"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsLeftClick()
+pace.SelectEntity(function(ent)
+if!self:IsValid()then return end
+ pace.current_part:SetOwnerName(ent:EntIndex())
+local name=pace.current_part:GetOwnerName()
+self.OnValueChanged(name)
+self:SetValue(name)
+end)
+end
+
+ function PANEL:MoreOptionsRightClick()
+local menu=DermaMenu()
+menu:MakePopup()
+
+for key,name in pairs(pac.OwnerNames)do
+ menu:AddOption(name,function()pace.current_part:SetOwnerName(name)self.OnValueChanged(name)end)
+end
+
+ local entities=menu:AddSubMenu("entities",function()end)
+entities.GetDeleteSelf=function()return false end
+ for _,ent in ents.Iterator()do
+ if ent:EntIndex()>0 then
+ entities:AddOption(get_friendly_name(ent),function()
+pace.current_part:SetOwnerName(ent:EntIndex())
+self.OnValueChanged(ent:EntIndex())
+end)
+end
+ end
+
+ pace.FixMenu(menu)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_sequence"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsLeftClick()
+pace.CreateSearchList(
+self,
+self.CurrentKey,
+"animations",
+
+function(list)
+list:AddColumn("id"):SetFixedWidth(25)
+list:AddColumn("name")
+end,
+
+function()
+return pace.current_part:GetSequenceList()
+end,
+
+function()
+return pace.current_part.SequenceName||pace.current_part.GestureName
+ end,
+
+function(list,key,val)
+return list:AddLine(key,val)
+end
+)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_model"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsRightClick()
+pace.SafeRemoveSpecialPanel()
+g_SpawnMenu:Open()
+end
+
+ function PANEL:MoreOptionsLeftClick(key)
+pace.close_spawn_menu=true
+ pace.SafeRemoveSpecialPanel()
+
+local part=pace.current_part
+
+
+ pace.AssetBrowser(function(path)
+if!part:IsValid()then return end
+
+
+ if IsValid(self)&&self.OnValueChanged then
+ self.OnValueChanged(path)
+end
+
+ if pace.current_part.SetMaterials then
+ local model=pace.current_part:GetModel()
+local part=pace.current_part
+ if part.pace_last_model&&part.pace_last_model~=model then
+ part:SetMaterials("")
+end
+ part.pace_last_model=model
+ end
+
+ pace.PopulateProperties(pace.current_part)
+
+for k,v in ipairs(pace.properties.List)do
+ if v.panel&&v.panel.part==part&&v.key==key then
+ self=v.panel
+ break
+ end
+ end
+
+ end,"models")
+
+pac.AddHook("Think","pace_close_browser",function()
+if part~=pace.current_part then
+ pac.RemoveHook("Think","pace_close_browser")
+pace.model_browser:SetVisible(false)
+end
+ end)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL_MATERIAL={}
+
+PANEL_MATERIAL.ClassName="properties_material"
+PANEL_MATERIAL.Base="pace_properties_base_type"
+
+function PANEL_MATERIAL:MoreOptionsLeftClick(key)
+pace.AssetBrowser(function(path)
+if!self:IsValid()then return end
+ path=path:match("materials/(.+)%.vmt")||"error"
+self:SetValue(path)
+self.OnValueChanged(path)
+end,"materials",key)
+end
+
+ function PANEL_MATERIAL:MoreOptionsRightClick()
+pace.SafeRemoveSpecialPanel()
+
+local pnl=pace.CreatePanel("mat_browser")
+
+pace.ShowSpecial(pnl,self,300)
+
+function pnl.MaterialSelected(_,path)
+self:SetValue(path)
+self.OnValueChanged(path)
+end
+
+ pace.ActiveSpecialPanel=pnl
+ end
+
+ local PANEL={}
+local pace_material_display
+
+ PANEL.ClassName="properties_textures"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsLeftClick()
+pace.AssetBrowser(function(path)
+if!self:IsValid()then return end
+ path=path:match("materials/(.+)%.vtf")||"error"
+self:SetValue(path)
+self.OnValueChanged(path)
+end,"textures")
+end
+
+ function PANEL:MoreOptionsRightClick()
+pace.SafeRemoveSpecialPanel()
+
+local pnl=pace.CreatePanel("mat_browser")
+
+pace.ShowSpecial(pnl,self,300)
+
+function pnl.MaterialSelected(_,path)
+self:SetValue(path)
+self.OnValueChanged(path)
+end
+
+ pace.ActiveSpecialPanel=pnl
+ end
+
+ function PANEL:HUDPaint()
+if IsValid(self.editing)then return self:MustHideTexture()end
+
+
+
+
+
+ local W,H=ScrW(),ScrH()
+local x,y=input.GetCursorPos()
+local w,h=256,256
+ x=x+12
+ y=y+4
+
+ if x+w>W then
+ x=x - w - 24
+ end
+
+ if y+h>H then
+ y=y - h - 8
+ end
+
+ surface.SetDrawColor(255,255,255,255)
+surface.SetAlphaMultiplier(1)
+surface.SetMaterial(pace_material_display)
+surface.DrawTexturedRect(x,y,w,h)
+end
+
+ PANEL_MATERIAL.HUDPaint=PANEL.HUDPaint
+
+ function PANEL:MustShowTexture()
+if self.isShownTexture then return end
+
+ if!pace_material_display then
+ pace_material_display=CreateMaterial('pace_material_display',"UnlitGeneric",{})
+end
+
+ if pace.current_part[self.CurrentKey]then
+ if pace.current_part[self.CurrentKey]==""then
+ pace_material_display:SetTexture("$basetexture","models/debug/debugwhite")
+elseif!string.find(pace.current_part[self.CurrentKey],'^https?://')then
+ pace_material_display:SetTexture("$basetexture",pace.current_part[self.CurrentKey])
+else
+ local function callback(mat,tex)
+if!tex then return end
+ pace_material_display:SetTexture("$basetexture",tex)
+end
+
+ pac.urltex.GetMaterialFromURL(pace.current_part[self.CurrentKey],callback,false,'UnlitGeneric')
+end
+ end
+
+ local id=tostring(self)
+pac.AddHook("PostRenderVGUI",id,function()
+if self:IsValid()then
+ self:HUDPaint()
+else
+ pac.RemoveHook("PostRenderVGUI",id)
+end
+ end)
+self.isShownTexture=true
+ end
+
+ PANEL_MATERIAL.MustShowTexture=PANEL.MustShowTexture
+
+ function PANEL:MustHideTexture()
+if!self.isShownTexture then return end
+ self.isShownTexture=false
+ pac.RemoveHook('PostRenderVGUI',tostring(self))
+end
+
+ PANEL_MATERIAL.MustHideTexture=PANEL.MustHideTexture
+
+ function PANEL:ThinkTextureDisplay()
+if self.preTextureThink then self:preTextureThink()end
+ if!IsValid(self.textureButton)||IsValid(self.editing)then return end
+ local rTime=RealTime()
+self.lastHovered=self.lastHovered||rTime
+
+ if!self.textureButton:IsHovered()&&!self:IsHovered()then
+ self.lastHovered=rTime
+ end
+
+ if self.lastHovered+0.5<rTime then
+ self:MustShowTexture()
+else
+ self:MustHideTexture()
+end
+ end
+
+ PANEL_MATERIAL.ThinkTextureDisplay=PANEL.ThinkTextureDisplay
+
+ function PANEL:OnMoreOptionsLeftClickButton(btn)
+self.preTextureThink=self.Think
+ self.Think=self.ThinkTextureDisplay
+ self.textureButton=btn
+ end
+
+ PANEL_MATERIAL.OnMoreOptionsLeftClickButton=PANEL.OnMoreOptionsLeftClickButton
+
+ pace.RegisterPanel(PANEL)
+pace.RegisterPanel(PANEL_MATERIAL)
+end
+
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_sound"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsLeftClick()
+pace.AssetBrowser(function(path)
+if!self:IsValid()then return end
+
+ self:SetValue(path)
+self.OnValueChanged(path)
+
+if pace.current_part:IsValid()then
+ pace.current_part:OnShow()
+end
+ end,"sound")
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_generic_multiline"
+PANEL.Base="pace_properties_base_type"
+
+function PANEL:MoreOptionsLeftClick()
+local pnl=vgui.Create("DFrame")
+local DText=vgui.Create("DTextEntry",pnl)
+local DButtonOK=vgui.Create("DButton",pnl)
+DText:SetMaximumCharCount(50000)
+
+local h=math.min(ScrH()- 100,800)
+pnl:SetSize(1200,h)
+pnl:SetTitle("Long text with newline support for ".. self.CurrentKey .. ". If the text is too long, do not touch the label after this!")
+pnl:SetPos(200,100)
+DButtonOK:SetText("OK")
+DButtonOK:SetSize(80,20)
+DButtonOK:SetPos(500,h - 25)
+DText:SetPos(5,25)
+DText:SetSize(1190,h - 50)
+DText:SetMultiline(true)
+DText:SetContentAlignment(7)
+pnl:MakePopup()
+DText:RequestFocus()
+DText:SetText(pace.current_part[self.CurrentKey])
+
+DButtonOK.DoClick=function()
+local str=DText:GetText()
+pace.current_part[self.CurrentKey]=str
+ if pace.current_part.ClassName=="sound2"then
+ pace.current_part.AllPaths=str
+ pace.current_part:UpdateSoundsFromAll()
+end
+ pace.PopulateProperties(pace.current_part)
+pnl:Remove()
+end
+ end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_hull"
+PANEL.Base="pace_properties_number"
+
+function PANEL:OnValueSet()
+local function stop()
+RunConsoleCommand("-duck")
+hook.Remove("PostDrawOpaqueRenderables","pace_draw_hull")
+end
+
+ local time=os.clock()+3
+
+ hook.Add("PostDrawOpaqueRenderables","pace_draw_hull",function()
+
+if!pace.current_part:IsValid()then stop()return end
+ if pace.current_part.ClassName~="entity2"then stop()return end
+
+ local ent=pace.current_part:GetOwner()
+if!ent.GetHull then stop()return end
+ if!ent.GetHullDuck then stop()return end
+
+ local min,max=ent:GetHull()
+
+if self.udata&&self.udata.crouch then
+ min,max=ent:GetHullDuck()
+RunConsoleCommand("+duck")
+end
+
+ min=min*ent:GetModelScale()
+max=max*ent:GetModelScale()
+
+render.DrawWireframeBox(ent:GetPos(),Angle(0),min,max,Color(255,204,51,255),true)
+
+if time<os.clock()then
+ stop()
+end
+ end)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_ranger"
+PANEL.Base="pace_properties_number"
+
+function PANEL:OnValueSet()
+local function stop()
+hook.Remove("PostDrawOpaqueRenderables","pace_draw_ranger")
+end
+
+ local last_part=pace.current_part
+
+ hook.Add("PostDrawOpaqueRenderables","pace_draw_ranger",function()
+local part=pace.current_part
+ if!part:IsValid()then stop()return end
+ if part~=last_part then stop()return end
+ if part.ClassName~="event"then stop()return end
+ if part:GetEvent()~="ranger"then stop()return end
+
+ local distance=part:GetProperty("distance")
+local compare=part:GetProperty("compare")
+local trigger=part.event_triggered
+ local parent=part:GetParent()
+if!parent:IsValid()||!parent.GetWorldPosition then stop()return end
+ local startpos=parent:GetWorldPosition()
+local endpos
+ local color
+
+ if self.udata then
+ if self.udata.ranger_property=="distance"then
+ endpos=startpos+parent:GetWorldAngles():Forward()*distance
+ color=Color(255,255,255)
+elseif self.udata.ranger_property=="compare"then
+ endpos=startpos+parent:GetWorldAngles():Forward()*compare
+ color=Color(10,255,10)
+end
+ render.DrawLine(startpos,endpos,trigger&&Color(255,0,0)||color)
+end
+ end)
+end
+
+ pace.RegisterPanel(PANEL)
+end
+
+do
+ local PANEL={}
+
+PANEL.ClassName="properties_is_touching"
+PANEL.Base="pace_properties_number"
+
+function PANEL:OnValueSet()
+local function stop()
+hook.Remove("PostDrawOpaqueRenderables","pace_draw_is_touching")
+end
+ local last_part=pace.current_part
+
+ hook.Add("PostDrawOpaqueRenderables","pace_draw_is_touching",function()
+local part=pace.current_part
+ if part~=last_part then stop()return end
+ if!part:IsValid()then stop()return end
+ if part.ClassName~="event"then stop()return end
+ if part:GetEvent()~="is_touching"then stop()return end
+
+ local extra_radius=part:GetProperty("extra_radius")||0
+ local ent
+ if part.RootOwner then
+ ent=part:GetRootPart():GetOwner()
+else
+ ent=part:GetOwner()
+end
+
+ if!IsValid(ent)then stop()return end
+ local radius=ent:BoundingRadius()
+
+if radius==0&&IsValid(ent.pac_projectile)then
+ radius=ent.pac_projectile:GetRadius()
+end
+
+ radius=math.max(radius+extra_radius+1,1)
+
+local mins=Vector(-1,-1,-1)
+local maxs=Vector(1,1,1)
+local startpos=ent:WorldSpaceCenter()
+mins=mins*radius
+ maxs=maxs*radius
+
+ local tr=util.TraceHull({
+start=startpos,
+endpos=startpos,
+maxs=maxs,
+mins=mins,
+filter=ent
+})
+
+if self.udata then
+ render.DrawWireframeBox(startpos,Angle(0,0,0),mins,maxs,tr.Hit&&Color(255,0,0)||Color(255,255,255),true)
+end
+ end)
+end
+
+ pace.RegisterPanel(PANEL)
+end

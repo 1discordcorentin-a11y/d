@@ -1,0 +1,145 @@
+-- oink.industries
+-- lua source: addons/gmod-hl2-tools/lua/weapons/gmod_tool/stools/item_ammo_crate.lua
+
+TOOL.Category="Half-Life 2"
+TOOL.Name="#tool.item_ammo_crate"
+
+TOOL.ClientConVar[ "type"]="0"
+
+local ToolModels={}
+ToolModels[ 0]="models/items/ammocrate_pistol.mdl"
+ToolModels[ 1]="models/items/ammocrate_smg1.mdl"
+ToolModels[ 2]="models/items/ammocrate_ar2.mdl"
+ToolModels[ 3]="models/items/ammocrate_rockets.mdl"
+ToolModels[ 4]="models/items/ammocrate_buckshot.mdl"
+ToolModels[ 5]="models/items/ammocrate_grenade.mdl"
+ToolModels[ 6]="models/items/ammocrate_357.mdl"
+ToolModels[ 7]="models/items/ammocrate_crossbow.mdl"
+ToolModels[ 8]="models/items/ammocrate_ar2.mdl"
+ToolModels[ 9]="models/items/ammocrate_smg2.mdl"
+ToolModels[ 10]="models/items/ammocrate_smg1.mdl"
+
+cleanup.Register("item_ammo_crates")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function TOOL:LeftClick(trace)
+if trace.HitSky||!trace.HitPos||trace.HitNormal.z<0.7 then return false end
+ if IsValid(trace.Entity)&&(trace.Entity:GetClass()=="item_ammo_crate"||trace.Entity:IsPlayer()||trace.Entity:IsNPC())then return false end
+ do return true end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+end
+
+function TOOL:UpdateGhostEntity(ent,ply)
+if!IsValid(ent)then return end
+
+ local trace=ply:GetEyeTrace()
+
+if!trace.Hit||trace.HitNormal.z<0.7 then ent:SetNoDraw(true)return end
+ if IsValid(trace.Entity)&&(trace.Entity:GetClass()=="item_ammo_crate"||trace.Entity:IsPlayer())then ent:SetNoDraw(true)return end
+
+ local ang=trace.HitNormal:Angle()
+ang.p=ang.p - 270
+ if trace.HitNormal.z>0.9999 then ang.y=ply:GetAngles().y+180 end
+
+ local min=ent:OBBMins()
+ent:SetPos(trace.HitPos - trace.HitNormal*min.z)
+
+ent:SetAngles(ang)
+ent:SetNoDraw(false)
+end
+
+function TOOL:Think()
+if!IsValid(self.GhostEntity)||self.GhostEntity:GetModel()!=ToolModels[ self:GetClientNumber("type")]then
+ self:MakeGhostEntity(ToolModels[ self:GetClientNumber("type")],Vector(0,0,0),Angle(0,0,0))
+end
+ self:UpdateGhostEntity(self.GhostEntity,self:GetOwner())
+end
+
+list.Set("AmmoCrateTypes","#Pistol_ammo",{item_ammo_crate_type="0"})
+list.Set("AmmoCrateTypes","#Buckshot_ammo",{item_ammo_crate_type="4"})
+list.Set("AmmoCrateTypes","#SMG1_grenade_ammo",{item_ammo_crate_type="9"})
+
+list.Set("AmmoCrateTypes","#SMG1_ammo",{item_ammo_crate_type="1"})
+list.Set("AmmoCrateTypes","#AR2_ammo",{item_ammo_crate_type="2"})
+list.Set("AmmoCrateTypes","#RPG_round_ammo",{item_ammo_crate_type="3"})
+list.Set("AmmoCrateTypes","#Buckshot_ammo",{item_ammo_crate_type="4"})
+list.Set("AmmoCrateTypes","#Grenade_ammo",{item_ammo_crate_type="5"})
+list.Set("AmmoCrateTypes","#357_ammo",{item_ammo_crate_type="6"})
+list.Set("AmmoCrateTypes","#XBowBolt_ammo",{item_ammo_crate_type="7"})
+list.Set("AmmoCrateTypes","#AR2AltFire_ammo",{item_ammo_crate_type="8"})
+list.Set("AmmoCrateTypes","#SMG1_grenade_ammo",{item_ammo_crate_type="9"})
+list.Set("AmmoCrateTypes","#tool.item_ammo_crate.random",{item_ammo_crate_type="10"})
+
+
+
+TOOL.Information={{name="left"}}
+
+language.Add("tool.item_ammo_crate","Ammo Crates")
+language.Add("tool.item_ammo_crate.name","Ammo Crate Tool")
+language.Add("tool.item_ammo_crate.desc","Spawn crates full of ammo for resupply")
+language.Add("tool.item_ammo_crate.left","Spawn an ammo crate")
+
+language.Add("tool.item_ammo_crate.type","Ammo Crate Type")
+language.Add("tool.item_ammo_crate.random","Random")
+
+language.Add("Cleanup_item_ammo_crates","Ammo Crates")
+language.Add("Cleaned_item_ammo_crates","Cleaned up all Ammo Crates")
+language.Add("SBoxLimit_item_ammo_crates","You've hit the Ammo Crate limit!")
+language.Add("Undone_item_ammo_crate","Ammo Crate undone")
+
+language.Add("max_item_ammo_crates","Max Ammo Crates:")
+
+function TOOL.BuildCPanel(panel)
+panel:AddControl("ListBox",{Label="#tool.item_ammo_crate.type",Options=list.Get("AmmoCrateTypes"),Height=204})
+end

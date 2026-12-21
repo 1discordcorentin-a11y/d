@@ -1,0 +1,73 @@
+-- oink.industries
+-- lua source: addons/igs/lua/igs/interface/activities/purchases.lua
+hook.Add("IGS.CatchActivities","purchases",function(activity,sidebar)
+local bg=sidebar:AddPage("Активные покупки")
+
+
+
+
+
+uigs.Create("igs_table",function(pnl)
+pnl:Dock(FILL)
+pnl:DockMargin(5,5,5,5)
+
+pnl:SetTitle("Активные покупки")
+
+local multisv=IGS.SERVERS.TOTAL>1
+ if multisv then
+ pnl:AddColumn("Сервер",100)
+else
+ pnl:AddColumn("#",40)
+end
+
+ pnl:AddColumn("Предмет")
+pnl:AddColumn("Куплен",90)
+pnl:AddColumn("Истечет",90)
+
+
+IGS.GetMyPurchases(function(d)
+if!IsValid(pnl)then return end
+
+ IGS.AddTextBlock(bg.side,"Что тут?",
+#d==0&&
+"Здесь будут отображаться ваши активные покупки\n\n"..
+ "Не самое ли подходящее время, чтобы совершить первую?\n\n"..
+ "Табличка сразу станет красивее. Честно-честно"
+||
+"Слева отображаются ваши активные услуги.\n\n"..
+ "Чем больше услуг, тем красивее эта табличка выглядит, а администрация более счастливая ;)"
+)
+
+IGS.AddButton(bg.side,"Купить плюшку",function()
+if#IGS.GetItems()==0 then
+ LocalPlayer():ChatPrint("Настройте предметы автодоната в sh_additems.lua")
+return
+ end
+
+ while true do
+ local random_ITEM=table.Random(IGS.GetItems())
+if random_ITEM:CanSee(LocalPlayer())then
+ IGS.WIN.Item(random_ITEM:UID())
+break
+ end
+ end
+ end)
+
+for i,v in ipairs(d)do
+ local sv_name=IGS.ServerName(v.server)
+local ITEM=IGS.GetItemByUID(v.item)
+local sName=ITEM.isnull&&v.item||ITEM:Name()
+
+pnl:AddLine(
+
+multisv&&sv_name||#d - i+1,
+sName,
+IGS.TimestampToDate(v.purchase)||"Никогда",
+IGS.TimestampToDate(v.expire)||"Никогда"
+):SetTooltip("Имя сервера: ".. sv_name .. "\nID в системе: ".. v.id .. "\nОригинальное название: ".. v.item)
+end
+ end)
+end,bg)
+
+activity:AddTab("Покупки",bg,"materials/icons/fa32/reorder.png")
+end)

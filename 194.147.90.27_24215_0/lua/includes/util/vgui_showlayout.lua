@@ -1,0 +1,43 @@
+-- oink.industries
+-- lua source: lua/includes/util/vgui_showlayout.lua
+
+local Panels={}
+
+hook.Add("DrawOverlay","VGUIShowLayoutPaint",function()
+
+for panel,data in pairs(Panels)do
+
+ if panel:IsValid()then
+
+ local x,y=panel:LocalToScreen(0,0)
+
+local Alpha=math.Clamp((data.Time - SysTime())/ 0.3,0,1)*100
+
+ surface.SetDrawColor(255,0,0,Alpha)
+surface.DrawRect(x,y,panel:GetWide(),panel:GetTall())
+
+surface.SetDrawColor(0,255,0,Alpha)
+surface.DrawOutlinedRect(x,y,panel:GetWide(),panel:GetTall())
+
+
+
+
+end
+
+ if!panel:IsValid()||data.Time<SysTime()then
+ Panels[ panel]=nil
+ end
+
+ end
+
+end)
+
+
+function VisualizeLayout(panel)
+
+local tab={}
+tab.Time=SysTime()+0.3
+
+ Panels[ panel]=tab
+
+end

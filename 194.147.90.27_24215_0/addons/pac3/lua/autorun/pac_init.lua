@@ -1,0 +1,3 @@
+-- oink.industries
+-- lua source: addons/pac3/lua/autorun/pac_init.lua
+--

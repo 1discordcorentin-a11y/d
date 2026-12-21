@@ -1,0 +1,343 @@
+-- oink.industries
+-- lua source: addons/starfallex/lua/starfall/permissions/core.lua
+
+
+
+
+SF.Permissions={}
+
+local P=SF.Permissions
+P.privileges={}
+P.providers={}
+P.settings=setmetatable({},{__index=function(t,k)local r={}t[k]=r return r end})
+P.filename=SERVER&&"sf_perms_sv.txt"||"sf_perms_cl.txt"
+
+do
+ local t=file.Time(P.filename,"DATA")
+if t>0&&t<1748452637 then file.Delete(P.filename)end
+end
+
+local Privilege={
+__index={
+buildcheck=function(self)
+local checks={}
+local allAllow=true
+ local anyBlock=false
+ local overridable=false
+ for providerid in pairs(self.providerconfig)do
+ local provider=P.providers[providerid]
+if provider then
+ local check=provider.checks[P.settings[self.id][providerid]]
+if provider.overridable then overridable=true end
+ if check=="block"then
+ if overridable then
+ check=function()return false,"This function's permission is blocked!"end
+ else
+ allAllow=false
+ anyBlock=true
+ break
+ end
+ end
+ if check~="allow"then
+ allAllow=false
+ checks[#checks+1]=check
+ end
+ end
+ end
+
+ if allAllow then
+ self.check=function()return true end
+ elseif anyBlock then
+ self.check=function()return false,"This function's permission is blocked!"end
+ elseif#checks==0 then
+ allAllow=true
+ self.check=function()return true end
+ elseif#checks==1 then
+ self.check=checks[1]
+else
+ self.check=function(instance,target)
+for k,v in ipairs(checks)do
+ local ok,reason=v(instance,target)
+if!ok then return false,reason end
+ end
+ return true
+ end
+ end
+
+ if overridable&&!allAllow then
+ local check=self.check
+ self.check=function(instance,target)
+if instance.permissionOverrides[self.id]then return true end
+ return check(instance,target)
+end
+ end
+ self.overridable=overridable
+
+ end,
+applySetting=function(self,providerid,setting)
+P.settings[self.id][providerid]=setting
+ P.savePermissions()
+self:buildcheck()
+end,
+initSettings=function(self)
+local saveSettings=false
+ for providerid,config in pairs(self.providerconfig)do
+ local provider=P.providers[providerid]
+if provider then
+ local setting=P.settings[self.id][providerid]
+if!setting||!provider.checks[setting]then
+ P.settings[self.id][providerid]=config.default||provider.defaultsetting
+ saveSettings=true
+ end
+ end
+ end
+ self:buildcheck()
+return saveSettings
+ end,
+},
+__call=function(p,id,name,description,providerconfig)
+if!providerconfig then providerconfig={}end
+ if!providerconfig.usergroups then providerconfig.usergroups={}end
+
+ return setmetatable({
+id=id,
+name=name,
+description=description,
+providerconfig=providerconfig,
+check=function()error("Check function isn't set! id="..id.." name="..name)end
+},p)
+end
+}
+setmetatable(Privilege,Privilege)
+
+function P.registerProvider(provider)
+if P.providers[provider.id]&&!SF.ReloadingLibrary then ErrorNoHaltWithStack("Registering same provider more than once! "..provider.name)end
+ P.providers[provider.id]=provider
+end
+
+function P.registerPrivilege(id,name,description,providerconfig)
+if P.privileges[id]&&!SF.ReloadingLibrary then ErrorNoHaltWithStack("Registering same privilege more than once! "..name)end
+ P.privileges[id]=Privilege(id,name,description,providerconfig)
+end
+
+function P.check(instance,target,key)
+local ok,reason=P.privileges[key].check(instance,target)
+if!ok then SF.Throw("Permission ".. key .. ": ".. reason,3)end
+end
+
+function P.hasAccess(instance,target,key)
+return P.privileges[key].check(instance,target)
+end
+
+function P.refreshSettingsCache()
+for providerid,provider in pairs(P.providers)do
+ local settings={}
+for privilegeid,privilege in pairs(P.privileges)do
+ if privilege.providerconfig[providerid]then
+ settings[privilegeid]={privilege.name,privilege.description,P.settings[privilegeid][providerid]}
+end
+ end
+ provider.settings=settings
+ end
+end
+
+local invalidators={}
+
+local printC=function(...)(SERVER&&MsgC||chat.AddText)(Color(255,255,255),"[",Color(11,147,234),"Starfall",Color(255,255,255),"]: ",...)end
+
+function P.savePermissions()
+local meta=getmetatable(P.settings)
+setmetatable(P.settings,nil)
+file.Write(P.filename,util.TableToJSON(P.settings,true))
+setmetatable(P.settings,meta)
+end
+
+
+function P.loadPermissions()
+if!pcall(P.loadPermissionsSafe)then
+
+ file.Delete(P.filename,"DATA")
+pcall(P.loadPermissionsSafe)
+end
+end
+function P.loadPermissionsSafe()
+local saveSettings=!file.Exists(P.filename,"DATA")
+P.settings=setmetatable(util.JSONToTable(file.Read(P.filename)||"")||{},getmetatable(P.settings))
+
+local version=tonumber(P.settings.version)||1
+ while invalidators[version]do
+ local issue=invalidators[version]
+if issue.realm then
+ local changed=false
+ for _,v in ipairs(issue.invalidate)do
+ if issue.check==nil||issue.check(P.settings[v])then
+ P.settings[v]=nil
+ changed=true
+ end
+ end
+ if changed then
+ printC("Your configuration has been modified due to a misconfiguration.")
+printC("Reason: ".. issue.message)
+printC("Changes: ".. table.concat(issue.invalidate,", "))
+end
+ end
+ version=version+1
+ end
+ if version~=P.settings.version then
+ P.settings.version=version
+ saveSettings=true
+ end
+
+ for k,v in pairs(P.privileges)do
+ if v:initSettings()then saveSettings=true end
+ end
+
+ if saveSettings then
+ P.savePermissions()
+end
+end
+
+
+function P.includePermissions()
+local sv_dir="starfall/permissions/providers_sv/"
+local sv_files=file.Find(sv_dir.."*.lua","LUA")
+local sh_dir="starfall/permissions/providers_sh/"
+local sh_files=file.Find(sh_dir.."*.lua","LUA")
+local cl_dir="starfall/permissions/providers_cl/"
+local cl_files=file.Find(cl_dir.."*.lua","LUA")
+
+
+
+
+
+
+
+
+
+
+
+
+do
+ for _,file in pairs(sh_files)do
+ include(sh_dir..file)
+end
+ for _,file in pairs(cl_files)do
+ include(cl_dir..file)
+end
+ end
+end
+
+local function changePermission(print,arg)
+if arg[1]then
+ local privilege=P.privileges[arg[1]]
+if privilege then
+ if arg[2]&&privilege.providerconfig[arg[2]]then
+ local val=tonumber(arg[3])
+if val&&val>=1&&val<=#P.providers[arg[2]].settingsoptions then
+ privilege:applySetting(arg[2],math.floor(val))
+else
+ print("The setting's value is out of bounds or not a number.\n")
+end
+ else
+ print("Permission, ".. tostring(arg[2]).. ", couldn't be found.\nHere's a list of permissions.\n")
+for id,_ in pairs(privilege.providerconfig)do print(id.."\n")end
+ end
+ else
+ print("Privilege, ".. tostring(arg[1]).. ", couldn't be found.\nHere's a list of privileges.\n")
+for id,_ in SortedPairs(P.privileges)do print(id.."\n")end
+ end
+ else
+ print("Usage: sf_permission <privilege> <permission> <value>.\n")
+end
+end
+
+local function printfunc(ply)
+return ply:IsValid()&&function(msg)ply:PrintMessage(HUD_PRINTCONSOLE,msg)end||Msg
+end
+
+
+
+
+
+
+
+do
+ concommand.Add("sf_permission_cl",function(ply,com,arg)
+changePermission(printfunc(ply),arg)
+end)
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+ local reqCallback,reqTimeout
+ function P.requestPermissions(callback)
+if!reqCallback||(reqTimeout&&reqTimeout<CurTime())then
+ reqCallback=callback
+ reqTimeout=CurTime()+2
+ net.Start("sf_permissionsettings")
+net.SendToServer()
+end
+ end
+ function P.permissionRequestSatisfied(instance)
+if!instance.permissionRequest then
+ SF.Throw('There is no permission request')
+end
+ for id,_ in pairs(instance.permissionRequest.overrides)do
+ if!instance.permissionOverrides[ id]then return false end
+ end
+ return true
+ end
+ net.Receive("sf_permissionsettings",function()
+if reqCallback then
+ local providers={}
+local nproviders=net.ReadUInt(8)
+for i=1,nproviders do
+ local provider={
+id=net.ReadString(),
+name=net.ReadString(),
+settings={},
+settingsoptions={}
+}
+local noptions=net.ReadUInt(8)
+for j=1,noptions do
+ provider.settingsoptions[j]=net.ReadString()
+end
+ local nsettings=net.ReadUInt(8)
+for j=1,nsettings do
+ provider.settings[net.ReadString()]={net.ReadString(),net.ReadString(),net.ReadUInt(8)}
+end
+ providers[provider.id]=provider
+ end
+ reqCallback(providers)
+reqCallback=nil
+ reqTimeout=nil
+ end
+ end)
+end

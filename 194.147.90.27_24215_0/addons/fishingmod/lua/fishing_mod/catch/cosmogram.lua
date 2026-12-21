@@ -1,0 +1,131 @@
+-- oink.industries
+-- lua source: addons/fishingmod/lua/fishing_mod/catch/cosmogram.lua
+fishingmod.AddCatch{
+friendly="Tribal Cosmogram",
+type="fishing_mod_catch_cosmogram",
+rareness=4000,
+yank=100,
+mindepth=300,
+maxdepth=30000,
+expgain=200,
+levelrequired=36,
+remove_on_release=false,
+value=750,
+bait={
+"models/props_lab/huladoll.mdl"
+},
+}
+
+local ENT={}
+
+ENT.Type="anim"
+ENT.Base="fishing_mod_base"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+do
+
+
+ function ENT:Initialize()
+
+self.Emitter=ParticleEmitter(self:GetPos())
+self.Pos=self:GetPos()
+self.Timer=0
+ self.Alpha=0
+
+ end
+
+ function ENT:Think()
+
+if self.Timer<CurTime()then
+
+ self.Timer=CurTime()+0.1
+
+ local particle=self.Emitter:Add("effects/yellowflare",self.Pos+VectorRand()*20)
+particle:SetVelocity(VectorRand()*40+Vector(0,0,10))
+particle:SetColor(150,150,0)
+particle:SetDieTime(5)
+particle:SetStartAlpha(255)
+particle:SetEndAlpha(0)
+particle:SetStartSize(4)
+particle:SetEndSize(0)
+particle:SetRoll(math.Rand(-360,360))
+particle:SetRollDelta(math.Rand(-30,30))
+particle:SetCollide(true)
+particle:SetBounce(1.0)
+particle:SetThinkFunction(PartThink)
+particle:SetNextThink(CurTime()+0.1)
+particle.Pos=self.Pos
+ self.Pos=self:GetPos()
+
+end
+
+ end
+
+ function PartThink(part)
+
+local dir=(part.Pos - part:GetPos()):GetNormalized()
+
+part:SetNextThink(CurTime()+0.1)
+part:SetGravity(dir*250)
+
+end
+
+ function ENT:OnRemove()
+
+end
+
+ local matGlow=Material("effects/blueflare1")
+
+function ENT:Draw()
+
+self.Alpha=100+math.sin(CurTime())*100
+
+ render.SetMaterial(matGlow)
+render.DrawSprite(self:GetPos()+(self:GetUp()*3),50+math.sin(CurTime()*6)*5,50+math.sin(CurTime()*6)*5,Color(255,255,0,self.Alpha))
+
+self:DrawModel()
+
+end
+
+
+end
+
+scripted_ents.Register(ENT,"fishing_mod_catch_cosmogram",true)

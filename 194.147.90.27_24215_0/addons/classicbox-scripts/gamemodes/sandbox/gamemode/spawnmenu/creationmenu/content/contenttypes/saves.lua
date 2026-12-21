@@ -1,0 +1,3 @@
+-- oink.industries
+-- lua source: addons/classicbox-scripts/gamemodes/sandbox/gamemode/spawnmenu/creationmenu/content/contenttypes/saves.lua
+--
