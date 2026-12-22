@@ -1,3 +1,0 @@
--- oink.industries
--- lua source: gamemodes/darkrp/gamemode/core/ui/controls/modelicon_cl.lua
-local a={}function a:Init()self:SetModel(LocalPlayer():GetModel())end;function a:Paint(b,c)draw.RoundedBoxEx(5,0,0,b,c,ui.col.Background,true,false,true,false)if self:IsHovered()then draw.RoundedBoxEx(5,0,0,b,c,ui.col.Hover,true,false,true,false)end end;function a:PaintOver(b,c)end;function a:SetModel(d,e,f)self.BaseClass.SetModel(self,d,e,f)self:SetTooltip(nil)self.Model=d;self.Skin=e;self.BodyGroups=f end;function a:SetSize(b,c)self.BaseClass.SetSize(self,b,c)if b>64&&c>64&&self.Model then self:SetModel(self.Model,self.Skin,self.BodyGroups)end end;vgui.Register('rp_modelicon',a,'SpawnIcon')

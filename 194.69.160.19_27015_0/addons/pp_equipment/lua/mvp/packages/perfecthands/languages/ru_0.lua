@@ -1,0 +1,83 @@
+-- oink.industries
+-- lua source: addons/pp_equipment/lua/mvp/packages/perfecthands/languages/ru.lua
+local l = {}
+
+l["section.perfecthands"] = "Perfect Hands"
+l["section.ph_appearance"] = "Внешний вид"
+l["section.ph_appearance.appearance"] = "Внешний вид"
+l["section.ph_animations"] = "Анимации"
+l["section.ph_animations.animations"] = "Система анимаций"
+l["section.ph_interactions"] = "Взаимодействие"
+l["section.ph_interactions.interactions"] = "Система взаимодействий"
+
+l["value.phands.useIcons"] = "Использовать иконки"
+l["value.phands.useIcons.description"] = "Если включено, анимации будут отображаться с помощью иконок, иначе будет использоваться текст."
+l["value.phands.useModels"] = "Использовать модели игроков"
+l["value.phands.useModels.description"] = "Если включено, для анимаций будут использоваться модели игроков. Сильно нагружает FPS. Темы будут проигнорированы."
+l["value.phands.iconsTheme"] = "Тема иконок"
+l["value.phands.iconsTheme.description"] = "Тема используемых иконок."
+
+l["value.phands.hintMargin"] = "Отступ подсказок"
+l["value.phands.hintMargin.description"] = "Управляет отступом для текста подсказок."
+
+l["value.phands.useAnimations"] = "Включить анимации"
+l["value.phands.useAnimations.description"] = "Включить или отключить систему анимаций."
+l["value.phands.animationAllowFreelook"] = "Разрешить свободный обзор"
+l["value.phands.animationAllowFreelook.description"] = "Позволяет игроку свободно осматриваться во время воспроизведения анимаций."
+l["value.phands.animationSpeed"] = "Скорость анимации"
+l["value.phands.animationSpeed.description"] = "Скорость воспроизведения анимаций."
+l["value.phands.animationVelocityCutoff"] = "Порог скорости анимации"
+l["value.phands.animationVelocityCutoff.description"] = "Максимальная скорость, при которой анимация будет воспроизводиться. Если скорость игрока превышает это значение, анимация не запустится."
+
+l["value.phands.useInteractions"] = "Включить взаимодействия"
+l["value.phands.useInteractions.description"] = "Включить или отключить систему взаимодействий."
+l["value.phands.interactionDistance"] = "Дистанция взаимодействия"
+l["value.phands.interactionDistance.description"] = "Максимальная дистанция, с которой игрок может взаимодействовать с объектами."
+l["value.phands.interactionWeightMultiplier"] = "Множитель веса взаимодействия"
+l["value.phands.interactionWeightMultiplier.description"] = "Управляет множителем веса в системе взаимодействий. Влияет на то, насколько тяжёлыми ощущаются объекты при удержании."
+
+l["phands.name"] = "Руки"
+
+l["phands.mouse_buttons.MOUSE1"] = "ЛКМ"
+l["phands.mouse_buttons.MOUSE2"] = "ПКМ"
+l["phands.mouse_buttons.MOUSE3"] = "СКМ"
+
+l["phands.hint.drag"] = "Нажмите и удерживайте {{btn:%s}}, чтобы схватить этот объект."
+l["phands.hint.rmb"] = "Нажмите {{btn:%s}}, чтобы открыть меню анимаций."
+l["phands.hint.rmb.stop"] = "Нажмите {{btn:%s}} или {{btn:%s}}, чтобы остановить анимацию."
+l["phands.hint.freelook"] = "Удерживайте {{btn:%s}}, чтобы свободно осматриваться."
+
+l["phands.cant_use_animation"] = "Сейчас вы не можете использовать анимацию \"%s\"."
+
+l["phands.animation.surrender"] = "Сдаться"
+l["phands.animation.surrender.description"] = "Вы поднимаете руки и принимаете свою судьбу."
+l["phands.animation.armsinfront"] = "Руки перед собой"
+l["phands.animation.armsinfront.description"] = "Вы держите руки перед собой."
+l["phands.animation.armsbehind"] = "Руки за спиной"
+l["phands.animation.armsbehind.description"] = "Вы заводите руки за спину."
+l["phands.animation.armsbehindhead"] = "Руки за головой"
+l["phands.animation.armsbehindhead.description"] = "Вы заводите руки за голову."
+l["phands.animation.armsonbelt"] = "Руки на поясе"
+l["phands.animation.armsonbelt.description"] = "Вы кладёте руки на пояс."
+l["phands.animation.comlink"] = "Комлинк"
+l["phands.animation.comlink.description"] = "Вы используете свой комлинк."
+l["phands.animation.hololink"] = "Гололинк"
+l["phands.animation.hololink.description"] = "Вы используете свой гололинк."
+l["phands.animation.highfive"] = "Дай пять"
+l["phands.animation.highfive.description"] = "Вы поднимаете руку для «дай пять»."
+l["phands.animation.point"] = "Указать"
+l["phands.animation.point.description"] = "Вы указываете на что-то."
+l["phands.animation.salute"] = "Отдать честь"
+l["phands.animation.salute.description"] = "Вы отдаёте честь."
+l["phands.animation.pensive"] = "Задумчивость"
+l["phands.animation.pensive.description"] = "Вы выглядите задумчиво."
+l["phands.animation.typing"] = "Печатать"
+l["phands.animation.typing.description"] = "Вы печатаете на клавиатуре."
+l["phands.animation.middlefinger"] = "Средний палец"
+l["phands.animation.middlefinger.description"] = "Показать кому-то средний палец."
+l["phands.animation.attention"] = "Смирно"
+l["phands.animation.attention.description"] = "Вы встаёте по стойке смирно."
+l["phands.animation.kneel"] = "Опуститься на колено"
+l["phands.animation.kneel.description"] = "Вы опускаетесь на одно колено."
+
+return l

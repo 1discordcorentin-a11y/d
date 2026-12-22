@@ -1,0 +1,187 @@
+-- oink.industries
+-- lua source: addons/pp_clinic/lua/pp/clinic/modules/augmentations/cl_bones.lua
+local hide_thighs = true
+local bones_to_hide = {
+	[1] = {
+		[0] = {
+			["ValveBiped.Bip01_R_Finger0"] = true,
+			["ValveBiped.Bip01_R_Finger01"] = true,
+			["ValveBiped.Bip01_R_Finger02"] = true,
+			["ValveBiped.Bip01_R_Finger1"] = true,
+			["ValveBiped.Bip01_R_Finger11"] = true,
+			["ValveBiped.Bip01_R_Finger12"] = true,
+			["ValveBiped.Bip01_R_Finger2"] = true,
+			["ValveBiped.Bip01_R_Finger21"] = true,
+			["ValveBiped.Bip01_R_Finger22"] = true,
+			["ValveBiped.Bip01_R_Finger3"] = true,
+			["ValveBiped.Bip01_R_Finger31"] = true,
+			["ValveBiped.Bip01_R_Finger32"] = true,
+			["ValveBiped.Bip01_R_Finger4"] = true,
+			["ValveBiped.Bip01_R_Finger41"] = true,
+			["ValveBiped.Bip01_R_Finger42"] = true,
+			["ValveBiped.Bip01_R_Bicep"] = true,
+			["ValveBiped.Bip01_R_Wrist"] = true,
+			["ValveBiped.Bip01_R_Elbow"] = true,
+			["ValveBiped.Bip01_R_Ulna"] = true,
+			["ValveBiped.Bip01_R_Trapezius"] = true,
+
+			["ValveBiped.Bip01_R_UpperArm"] = true,
+			["ValveBiped.Bip01_R_Hand"] = true,
+			["ValveBiped.Bip01_R_Forearm"] = true,
+
+		},
+		[1] = {
+			["ValveBiped.Bip01_R_Finger0"] = true,
+			["ValveBiped.Bip01_R_Finger01"] = true,
+			["ValveBiped.Bip01_R_Finger02"] = true,
+			["ValveBiped.Bip01_R_Finger1"] = true,
+			["ValveBiped.Bip01_R_Finger11"] = true,
+			["ValveBiped.Bip01_R_Finger12"] = true,
+			["ValveBiped.Bip01_R_Finger2"] = true,
+			["ValveBiped.Bip01_R_Finger21"] = true,
+			["ValveBiped.Bip01_R_Finger22"] = true,
+			["ValveBiped.Bip01_R_Finger3"] = true,
+			["ValveBiped.Bip01_R_Finger31"] = true,
+			["ValveBiped.Bip01_R_Finger32"] = true,
+			["ValveBiped.Bip01_R_Finger4"] = true,
+			["ValveBiped.Bip01_R_Finger41"] = true,
+			["ValveBiped.Bip01_R_Finger42"] = true,
+			["ValveBiped.Bip01_R_Wrist"] = true,
+			["ValveBiped.Bip01_R_Ulna"] = true,
+			["ValveBiped.Bip01_R_Forearm"] = true,
+		},
+		[2] = {
+			["ValveBiped.Bip01_R_Finger0"] = true,
+			["ValveBiped.Bip01_R_Finger01"] = true,
+			["ValveBiped.Bip01_R_Finger02"] = true,
+			["ValveBiped.Bip01_R_Finger1"] = true,
+			["ValveBiped.Bip01_R_Finger11"] = true,
+			["ValveBiped.Bip01_R_Finger12"] = true,
+			["ValveBiped.Bip01_R_Finger2"] = true,
+			["ValveBiped.Bip01_R_Finger21"] = true,
+			["ValveBiped.Bip01_R_Finger22"] = true,
+			["ValveBiped.Bip01_R_Finger3"] = true,
+			["ValveBiped.Bip01_R_Finger31"] = true,
+			["ValveBiped.Bip01_R_Finger32"] = true,
+			["ValveBiped.Bip01_R_Finger4"] = true,
+			["ValveBiped.Bip01_R_Finger41"] = true,
+			["ValveBiped.Bip01_R_Finger42"] = true,
+		},
+		[3] = {},
+	},
+	[2] = {
+		[0] = {
+			["ValveBiped.Bip01_L_Finger0"] = true,
+			["ValveBiped.Bip01_L_Finger01"] = true,
+			["ValveBiped.Bip01_L_Finger02"] = true,
+			["ValveBiped.Bip01_L_Finger1"] = true,
+			["ValveBiped.Bip01_L_Finger11"] = true,
+			["ValveBiped.Bip01_L_Finger12"] = true,
+			["ValveBiped.Bip01_L_Finger2"] = true,
+			["ValveBiped.Bip01_L_Finger21"] = true,
+			["ValveBiped.Bip01_L_Finger22"] = true,
+			["ValveBiped.Bip01_L_Finger3"] = true,
+			["ValveBiped.Bip01_L_Finger31"] = true,
+			["ValveBiped.Bip01_L_Finger32"] = true,
+			["ValveBiped.Bip01_L_Finger4"] = true,
+			["ValveBiped.Bip01_L_Finger41"] = true,
+			["ValveBiped.Bip01_L_Finger42"] = true,
+			["ValveBiped.Bip01_L_Bicep"] = true,
+			["ValveBiped.Bip01_L_Wrist"] = true,
+			["ValveBiped.Bip01_L_Elbow"] = true,
+			["ValveBiped.Bip01_L_Ulna"] = true,
+			["ValveBiped.Bip01_L_Trapezius"] = true,
+			["ValveBiped.Bip01_L_UpperArm"] = true,
+			["ValveBiped.Bip01_L_Hand"] = true,
+			["ValveBiped.Bip01_L_Forearm"] = true,
+		},
+		[1] = {
+			["ValveBiped.Bip01_L_Finger0"] = true,
+			["ValveBiped.Bip01_L_Finger01"] = true,
+			["ValveBiped.Bip01_L_Finger02"] = true,
+			["ValveBiped.Bip01_L_Finger1"] = true,
+			["ValveBiped.Bip01_L_Finger11"] = true,
+			["ValveBiped.Bip01_L_Finger12"] = true,
+			["ValveBiped.Bip01_L_Finger2"] = true,
+			["ValveBiped.Bip01_L_Finger21"] = true,
+			["ValveBiped.Bip01_L_Finger22"] = true,
+			["ValveBiped.Bip01_L_Finger3"] = true,
+			["ValveBiped.Bip01_L_Finger31"] = true,
+			["ValveBiped.Bip01_L_Finger32"] = true,
+			["ValveBiped.Bip01_L_Finger4"] = true,
+			["ValveBiped.Bip01_L_Finger41"] = true,
+			["ValveBiped.Bip01_L_Finger42"] = true,
+			["ValveBiped.Bip01_L_Wrist"] = true,
+			["ValveBiped.Bip01_L_Ulna"] = true,
+			["ValveBiped.Bip01_L_Hand"] = true,
+			["ValveBiped.Bip01_L_Forearm"] = true,
+		},
+		[2] = {
+			["ValveBiped.Bip01_L_Finger0"] = true,
+			["ValveBiped.Bip01_L_Finger01"] = true,
+			["ValveBiped.Bip01_L_Finger02"] = true,
+			["ValveBiped.Bip01_L_Finger1"] = true,
+			["ValveBiped.Bip01_L_Finger11"] = true,
+			["ValveBiped.Bip01_L_Finger12"] = true,
+			["ValveBiped.Bip01_L_Finger2"] = true,
+			["ValveBiped.Bip01_L_Finger21"] = true,
+			["ValveBiped.Bip01_L_Finger22"] = true,
+			["ValveBiped.Bip01_L_Finger3"] = true,
+			["ValveBiped.Bip01_L_Finger31"] = true,
+			["ValveBiped.Bip01_L_Finger32"] = true,
+			["ValveBiped.Bip01_L_Finger4"] = true,
+			["ValveBiped.Bip01_L_Finger41"] = true,
+			["ValveBiped.Bip01_L_Finger42"] = true,
+			["ValveBiped.Bip01_L_Hand"] = true,
+		},
+		[3] = {},
+	},
+	[3] = {
+		[0] = {
+			["ValveBiped.Bip01_R_Thigh"] = hide_thighs,
+			["ValveBiped.Bip01_R_Calf"] = true,
+			["ValveBiped.Bip01_R_Foot"] = true,
+			["ValveBiped.Bip01_R_Toe0"] = true,
+		},
+		[1] = {
+			["ValveBiped.Bip01_R_Calf"] = true,
+			["ValveBiped.Bip01_R_Foot"] = true,
+			["ValveBiped.Bip01_R_Toe0"] = true,
+		},
+		[2] = {
+			["ValveBiped.Bip01_R_Foot"] = true,
+			["ValveBiped.Bip01_R_Toe0"] = true,
+		},
+		[3] = {},
+	},
+	[4] = {
+		[0] = {
+			["ValveBiped.Bip01_L_Thigh"] = hide_thighs,
+			["ValveBiped.Bip01_L_Calf"] = true,
+			["ValveBiped.Bip01_L_Foot"] = true,
+			["ValveBiped.Bip01_L_Toe0"] = true,
+		},
+		[1] = {
+			["ValveBiped.Bip01_L_Calf"] = true,
+			["ValveBiped.Bip01_L_Foot"] = true,
+			["ValveBiped.Bip01_L_Toe0"] = true,
+		},
+		[2] = {
+			["ValveBiped.Bip01_L_Foot"] = true,
+			["ValveBiped.Bip01_L_Toe0"] = true,
+		},
+		[3] = {},
+	}
+}
+
+PP_Augmentations.LimbBones = bones_to_hide
+
+for slot,side in ipairs({"R","L"}) do
+	for cover=0,2 do
+		bones_to_hide[slot][cover]["ValveBiped.Bip01_"..side.."_Hand"]=true
+		-- Sur les squelettes ValveBiped, Wrist peut être une torsion de
+		-- l'avant-bras. En mode main seule, conserver cette partie de la manche.
+		bones_to_hide[slot][cover]["ValveBiped.Bip01_"..side.."_Wrist"]=cover < 2
+	end
+end
+
