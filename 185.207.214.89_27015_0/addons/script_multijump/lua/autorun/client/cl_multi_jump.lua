@@ -1,0 +1,3 @@
+-- oink.industries
+-- lua source: addons/script_multijump/lua/autorun/client/cl_multi_jump.lua
+--game.AddParticles("particles/rocketjumptrail.pcf")

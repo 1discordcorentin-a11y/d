@@ -1,0 +1,24 @@
+-- oink.industries
+-- lua source: addons/ch_bitminers/lua/entities/ch_bitminer_power_cable/shared.lua
+ENT.Type = "anim"
+ENT.Base = "base_gmodentity"
+
+ENT.PrintName = "Power Cable"
+ENT.Author = "Crap-Head"
+ENT.Category = "Bitminers by Crap-Head"
+
+ENT.Spawnable = true
+ENT.AdminSpawnable = true
+
+ENT.RemoveOnJobChange = true
+
+ENT.RenderGroup = RENDERGROUP_TRANSLUCENT
+ENT.AutomaticFrameAdvance = true
+
+function ENT:SetupDataTables()	
+	self:NetworkVar( "Int", 0, "HP" )
+	
+	self:NetworkVar( "Entity", 0, "owning_ent" ) -- darkrp owner support
+end
+
+function ENT:CanTool( ply, _, _, toolName ) return false end

@@ -1,3 +1,0 @@
--- oink.industries
--- lua source: lua/glide/autoload/example.lua
---

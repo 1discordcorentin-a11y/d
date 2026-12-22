@@ -1,0 +1,692 @@
+-- oink.industries
+-- lua source: gamemodes/darkrp/gamemode/core/ui/vgui/f4/jobs/jobinfo_cl.lua
+if vg and vg.addons.f4 then return end
+
+local PANEL = {}
+
+
+
+
+
+
+
+function PANEL:Init()
+
+
+
+	self:SetDisabled(true)
+
+
+
+end
+
+
+
+
+
+
+
+function PANEL:CheckValue(value, canStr, cannotStr)
+
+
+
+	self:SetImage(value and 'icon16/tick.png' or 'icon16/cross.png')
+
+
+
+	self:SetText(value and (isstring(value) and value or canStr) or cannotStr)
+
+
+
+	self:SetImageColor(value and ui.col.DarkGreen or ui.col.Red)
+
+
+
+end
+
+
+
+
+
+
+
+vgui.Register('rp_jobperm', PANEL, 'ui_button')
+
+
+
+
+
+
+
+
+
+
+
+PANEL = {}
+
+
+
+
+
+
+
+function PANEL:Init()
+
+
+
+	self.Name = ui.Create('ui_button', self)
+
+
+
+	self.Name:SetDisabled(true)
+
+
+
+	self.Name:SetFont('ui.20')
+
+
+
+
+
+
+
+	self.ModelBack = ui.Create('ui_button', self)
+
+
+
+	self.ModelBack:SetText('<')
+
+
+
+	self.ModelBack.DoClick = function()
+
+
+
+		local index = self.ModelIndex - 1
+
+
+
+		self.ModelIndex = self.Job.model[index] and index or #self.Job.model
+
+
+
+
+
+
+
+		local modelPath = self.Job.model[self.ModelIndex]
+
+
+
+		self.Model:SetModel(modelPath)
+
+
+
+		self:GetParent().Selected:SetModel(modelPath)
+
+
+
+		cmd.Run('model', modelPath)
+
+
+
+		rp.SetJobModel(self.Job.team, self.ModelIndex)
+
+
+
+	end
+
+
+
+
+
+
+
+	self.ModelForward = ui.Create('ui_button', self)
+
+
+
+	self.ModelForward:SetText('>')
+
+
+
+	self.ModelForward.DoClick = function()
+
+
+
+		local index = self.ModelIndex + 1
+
+
+
+		self.ModelIndex = self.Job.model[index] and index or 1
+
+
+
+
+
+
+
+		local modelPath = self.Job.model[self.ModelIndex]
+
+
+
+		self.Model:SetModel(modelPath)
+
+
+
+		self:GetParent().Selected:SetModel(modelPath)
+
+
+
+		cmd.Run('model', modelPath)
+
+
+
+		rp.SetJobModel(self.Job.team, self.ModelIndex)
+
+
+
+	end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	self.CanRaid = ui.Create('rp_jobperm', self)
+
+
+
+	self.CanMug = ui.Create('rp_jobperm', self)
+
+
+
+	self.CanHostage = ui.Create('rp_jobperm', self)
+
+
+
+
+
+
+
+	self.Model = ui.Create('rp_playerpreview', self)
+
+
+
+	self.Model:SetFOV(12)
+
+
+
+
+
+
+
+	self.ChangeJob = ui.Create('ui_button', self)
+
+
+
+	self.ChangeJob.Think = function(s)
+
+
+
+		if self.Job.playtime and (LocalPlayer():GetPlayTime()*60 < self.Job.playtime) and (not self.DoClick)  then
+
+
+
+			s:SetDisabled(true)
+
+
+
+
+
+
+
+			s:SetText('[ Недостаточно времени! Отыграйте: ' .. math.Round(self.Job.playtime/3600 - LocalPlayer():GetPlayTime()*60/3600, 2) .. 'ч]')
+
+
+
+		elseif self.Job.vote and (not self.DoClick) then
+
+
+
+			s:SetText('Участвовать в выборах')
+
+
+
+		else
+
+
+
+			s:SetDisabled(false)
+
+
+
+			s:SetText(self.SelectionText or 'Сменить работу')
+
+
+
+		end
+
+
+
+	end
+
+
+
+	self.ChangeJob.DoClick = function()
+
+
+
+		if self.DoClick then
+
+
+
+			self:DoClick()
+
+
+
+			return
+
+
+
+		end
+
+
+
+
+
+
+
+		if self.Job.vip and (not LocalPlayer():IsVIP()) then
+
+			ui.BoolRequest('VIP', 'Это вип работа! Не желаете приобрести VIP?', function(ans)
+
+
+
+				if (ans == true) then
+
+
+
+					rp.ToggleF4Menu()
+
+
+
+					RunConsoleCommand("say","/donate")
+
+
+
+				end
+
+
+
+			end)
+
+
+
+			return
+
+
+
+		end
+
+
+
+		if self.Job.vote then
+
+
+
+			cmd.Run('vote' .. self.Job.command)
+
+
+
+		elseif self.Job.CannotOwnDoors then
+
+
+
+			local command = self.Job.command
+
+
+
+			ui.BoolRequest("Продать", self.Job.name .. ' Не может имееть двери! Перед взятием этой професии система продаст за вас двери. Продолжить?', function(ans)
+
+
+
+				if (ans == true) then
+
+
+
+					cmd.Run(command)
+
+
+
+				end
+
+
+
+			end)
+
+
+
+		else
+
+
+
+			cmd.Run(self.Job.command)
+
+
+
+		end
+
+
+
+
+
+
+
+		rp.ToggleF4Menu()
+
+
+
+	end
+
+
+
+end
+
+
+
+
+
+
+
+function PANEL:PerformLayout(w, h)
+
+
+
+	self.Name:SetPos(0, 0)
+
+
+
+	self.Name:SetSize(w, 35)
+
+
+
+
+
+
+
+	local x = 40
+
+
+
+	local permW = w * 0.5 - 2.5
+
+
+
+
+
+
+
+	self.ModelBack:SetPos(w * 0.5 + 2.5, x)
+
+
+
+	self.ModelBack:SetSize(w * 0.25 - 5, 35)
+
+
+
+
+
+
+
+	self.ModelForward:SetPos(w * 0.75 + 5, x)
+
+
+
+	self.ModelForward:SetSize(w * 0.25 - 5, 35)
+
+
+
+
+
+
+
+	self.CanRaid:SetPos(0, x)
+
+
+
+	self.CanRaid:SetSize(permW, 35)
+
+
+
+	x = x + 40
+
+
+
+
+
+
+
+	self.CanMug:SetPos(0, x)
+
+
+
+	self.CanMug:SetSize(permW, 35)
+
+
+
+	x = x + 40
+
+
+
+
+
+
+
+	self.CanHostage:SetPos(0, x)
+
+
+
+	self.CanHostage:SetSize(permW, 35)
+
+
+
+	x = x + 40
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+	x = 40
+
+
+
+	self.Model:SetSize(w * 0.5 - 2.5, h - x - 5)
+
+
+
+	self.Model:SetPos(w * 0.5 + 2.5, 40 * 2 - 5)
+
+
+
+
+
+
+
+	self.ChangeJob:SetPos(0, h - 30)
+
+
+
+	self.ChangeJob:SetSize(w, 30)
+
+
+
+end
+
+
+
+
+
+
+
+function PANEL:SetJob(index)
+
+
+
+	local job = rp.teams[index]
+
+
+
+	if (not job) then
+
+
+
+
+
+
+		return
+
+
+
+	end
+
+
+
+
+
+
+
+	self.Job = job
+
+
+
+
+
+
+
+
+
+
+
+
+
+	self.Name:SetText(job.name)
+
+
+
+	local job_color = job.color:Copy()
+
+
+
+	job_color.a = 125
+
+
+
+	self.Name.BackgroundColor = job_color
+
+
+
+
+
+	self.CanRaid:CheckValue(job.CanRaid, 'Рейды разрешены', 'Рейдить')
+
+
+	self.CanMug:CheckValue(job.CanMug, 'Разрешены грабежи', 'Грабить')
+
+
+
+	self.CanHostage:CheckValue(job.CanHostage, 'Разрешено брать заложников', 'Брать в заложники')
+
+
+
+
+
+
+
+
+
+	self.ModelBack:SetDisabled(isstring(job.model))
+
+
+
+	self.ModelForward:SetDisabled(isstring(job.model))
+
+
+
+
+
+
+
+	local model = rp.GetJobModel(job.team)
+
+
+
+
+
+
+
+	if istable(job.model) then
+
+
+
+		for k, v in ipairs(job.model) do
+
+
+
+			if (v == model) then
+
+
+
+				self.ModelIndex = k
+
+
+
+				break
+
+
+
+			end
+
+
+
+		end
+
+
+
+	end
+
+	self.Model:SetModel(model)
+
+end
+
+
+
+
+
+
+
+vgui.Register('rp_jobinfo', PANEL, 'DPanel')
+
+
+
+
